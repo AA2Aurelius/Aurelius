@@ -159,6 +159,12 @@ if (invite) {
     `${sqlString(randomUUID())}, (SELECT id FROM practices WHERE name = ${sqlString(practice)} COLLATE NOCASE ORDER BY created_at LIMIT 1), ` +
     `${sqlString(name)}, ${sqlString(email)}, ${sqlString(role)}, ${sqlString(now)});\n`
   );
+  // Wrangler asks for confirmation on the live database; answering no
+  // writes nothing but still exits normally, so check it was saved.
+  if (!queryOne(`SELECT id FROM invite_requests WHERE email = ${sqlString(email)} AND sent_at IS NULL`)) {
+    console.error('Nothing was saved, so no invitation will be sent. Run the command again and answer y to send it.');
+    process.exit(1);
+  }
   console.log(
     `Invitation queued for ${name} <${email}> (${role}, ${practice}).\n` +
     (target === '--remote'
