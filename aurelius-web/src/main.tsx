@@ -85,7 +85,7 @@ function App() {
           <Wordmark small />
           <span>Because everyone can use a little help from time to time</span>
           <span className="footer-links">
-            <a href="/terms">Terms of Use</a> / <a href="/privacy">Privacy Policy</a> / <a className="footer-link" href="/doctor">Doctor sign in</a>
+            <a href="/terms">Terms of Use</a> / <a href="/privacy">Privacy Policy</a> / <a href="https://www.linkedin.com/company/aurelius-code" target="_blank" rel="noopener noreferrer">LinkedIn</a> / <a className="footer-link" href="/doctor">Doctor sign in</a>
           </span>
           <span>© {new Date().getFullYear()} Aurelius Code. All rights reserved</span>
         </div>
