@@ -10,15 +10,25 @@ export function attachHls(
   const start = opts.startSeconds ?? 0;
 
   if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    const onMeta = () => {
-      if (start > 0) video.currentTime = start;
+    // Resuming: the playlist's EXT-X-START asks Safari to begin at `start`,
+    // and the position is set here too. Safari can ignore an early seek on a
+    // growing playlist, so check again once it can play, until it sticks.
+    let placed = start <= 0;
+    const place = () => {
+      if (placed) return;
+      if (Math.abs(video.currentTime - start) <= 1) {
+        placed = true;
+        return;
+      }
+      video.currentTime = start;
     };
+    const events = ['loadedmetadata', 'canplay', 'playing'] as const;
     const onError = () => opts.onFatal?.('The video could not be loaded.');
-    video.addEventListener('loadedmetadata', onMeta, { once: true });
+    for (const e of events) video.addEventListener(e, place);
     video.addEventListener('error', onError);
     video.src = src;
     return () => {
-      video.removeEventListener('loadedmetadata', onMeta);
+      for (const e of events) video.removeEventListener(e, place);
       video.removeEventListener('error', onError);
       video.removeAttribute('src');
       video.load();

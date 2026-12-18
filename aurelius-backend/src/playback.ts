@@ -97,7 +97,10 @@ export function pickCheckTimes(totalMs: number): number[] {
 
 // The HLS playlist for chunks 0..through. `vod` lists a whole video that
 // isn't paced (the evergreen explainers).
-export function hlsPlaylist(segments: Segment[], through: number, complete: boolean, vod = false): string {
+// `startMs` is where a paced playback should begin (where the patient left
+// off). Safari plays these playlists natively and, without EXT-X-START,
+// starts a growing playlist near its newest chunk instead of where it's told.
+export function hlsPlaylist(segments: Segment[], through: number, complete: boolean, vod = false, startMs = 0): string {
   const target = Math.ceil(Math.max(...segments.map((s) => s.duration_ms)) / 1000);
   const lines = [
     '#EXTM3U',
@@ -107,6 +110,7 @@ export function hlsPlaylist(segments: Segment[], through: number, complete: bool
     // EVENT: the player treats the list as growing and keeps re-fetching it.
     `#EXT-X-PLAYLIST-TYPE:${vod ? 'VOD' : 'EVENT'}`,
     '#EXT-X-INDEPENDENT-SEGMENTS',
+    ...(vod ? [] : [`#EXT-X-START:TIME-OFFSET=${(Math.max(0, startMs) / 1000).toFixed(3)},PRECISE=YES`]),
     '#EXT-X-MAP:URI="init.mp4"',
   ];
   for (const s of segments) {
