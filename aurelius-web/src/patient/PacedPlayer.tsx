@@ -418,6 +418,7 @@ export function PacedPlayer({ token, video, total, nextTitle, onComplete, onDone
             <div className="overlay-card">
               <p>Paused while you were away.</p>
               <button className="button" onClick={play}>Continue watching</button>
+              <p className="note">Your place is saved. If you close this page, open the link in your email again to continue from here.</p>
             </div>
           </div>
         )}
@@ -510,6 +511,10 @@ export function PacedPlayer({ token, video, total, nextTitle, onComplete, onDone
       </p>
       <p className="hint">
         Watch the whole video to continue. It pauses if you switch away, and you'll be asked now and then to confirm you're still watching.
+      </p>
+      <p className="place-saved">
+        <strong>Need a break? Your place is saved.</strong> You can stop at any time. To continue, open the link in your
+        email again, on any phone or computer, and you'll pick up right where you left off.
       </p>
     </div>
   );
