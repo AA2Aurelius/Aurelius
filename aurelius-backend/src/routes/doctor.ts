@@ -333,7 +333,10 @@ async function createPrescription(env: Env, input: NewPrescription): Promise<
           ? `${input.doctorName} has sent you a new link for your ${input.procedure.name} videos. Any earlier link no longer works.\n\n`
           : `${input.doctorName} has asked you to watch a short series of videos about your ${input.procedure.name}.\n\n`) +
         `Open this link to start (it expires in 48 hours):\n${watchUrl}\n\n` +
-        `We'll email a one-time code to this address to confirm it's you before the first video.`,
+        `We'll email a one-time code to this address to confirm it's you before the first video.\n\n` +
+        `You don't have to watch everything at once. Your place is always saved: if you stop or step away, open this ` +
+        `same link again, on any phone or computer, and you'll continue right where you left off. Please keep this email ` +
+        `until you've finished.`,
     });
     await logEvent(env, { prescriptionId, type: 'link_sent', meta: { channel: 'email', to: maskEmail(input.patientEmail) } });
   } catch (err) {
