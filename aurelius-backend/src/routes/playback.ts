@@ -246,7 +246,9 @@ export function registerPlaybackRoutes(app: Hono<AppEnv>) {
     const pb = await loadPlayback(c);
     if (!pb) return c.json({ error: 'Not found.' }, 404);
     const segments = await segmentsFor(c, pb.video_id);
-    const body = hlsPlaylist(segments, pb.released_through, pb.released_through >= segments.length - 1);
+    // Resume a second before the furthest point the server allowed, the
+    // same place the player asks for (PacedPlayer).
+    const body = hlsPlaylist(segments, pb.released_through, pb.released_through >= segments.length - 1, false, Math.max(0, pb.allowed_ms - 1000));
     return new Response(body, { headers: { 'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'private, no-store' } });
   });
 

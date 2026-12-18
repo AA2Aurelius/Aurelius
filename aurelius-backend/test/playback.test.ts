@@ -349,3 +349,25 @@ describe('evidence', () => {
     expect(segs.results).toEqual([{ start_ms: 0, duration_ms: 4000 }, { start_ms: 4000, duration_ms: 4000 }, { start_ms: 8000, duration_ms: 2000 }]);
   });
 });
+
+describe('resuming on Safari', () => {
+  it('the playlist says where to start: the beginning, then where the patient left off', async () => {
+    const s = await prescribe({ videos: 1, duration: 120 });
+    const p = await verifiedPatient(s.token, s.patientEmail);
+    const fresh = (await (await p.post(`/api/watch/${s.token}/video/${s.videoIds[0]}/playback`)).json()) as any;
+    const first = await (await p.fetch(`/api/watch/${s.token}/${fresh.playlist}`)).text();
+    expect(first).toContain('#EXT-X-START:TIME-OFFSET=0.000,PRECISE=YES');
+
+    // Watch part of it and leave; coming back, the playlist starts a second
+    // before the furthest point allowed, as the player asks.
+    const run = await playVideo(p, s.token, s.videoIds[0], { stopAtMs: 30_000, answerChecks: true });
+    const allowed = (await env.DB.prepare(`SELECT allowed_ms FROM playback_sessions WHERE id = ?`).bind(run.playbackId).first<{ allowed_ms: number }>())!.allowed_ms;
+    expect(allowed).toBeGreaterThan(10_000);
+    const again = (await (await p.post(`/api/watch/${s.token}/video/${s.videoIds[0]}/playback`)).json()) as any;
+    expect(again.resumed).toBe(true);
+    const resumed = await (await p.fetch(`/api/watch/${s.token}/${again.playlist}`)).text();
+    expect(resumed).toContain(`#EXT-X-START:TIME-OFFSET=${((allowed - 1000) / 1000).toFixed(3)},PRECISE=YES`);
+    // The start tag comes before the media chunks.
+    expect(resumed.indexOf('#EXT-X-START')).toBeLessThan(resumed.indexOf('#EXTINF'));
+  });
+});
